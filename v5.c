@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #define SIZE 100
 #define PRICE_PER_SHEET 2.0
 #define URGENTRATE 0.25
@@ -11,7 +12,9 @@ void calculate_total(int i);
 void print_customer(int i);
 void add_customer(void);
 void search_id(int key, int *pos, int *found);
+void search_name(void);
 void update_customer(void);
+void delete_customer(void);
 void list_customers(void);
 void report(void);
 void save_to_file(void);
@@ -21,6 +24,7 @@ int customer_no[SIZE],pages[SIZE],copies[SIZE];
 int duplex[SIZE],urgent[SIZE],sheets[SIZE];
 double charge[SIZE],extra_fee[SIZE],total[SIZE];
 int n = 0;
+char customer_name[SIZE][50];
 
 void clear_input_line(void)
 {int c;
@@ -31,16 +35,21 @@ void banner(void)
 {printf("======= PHOTOCOPY AND PRINT SHOP =======\n");}
 
 void show_menu(void)
-{printf("1. Add customer\n");
- printf("2.Search customer\n");
-printf("3.Update customer\n");
-printf("4.Show customers\n");
-printf("5.Show report\n");
-printf("6.Exit\n");
+{  printf("1.Add customer\n");
+    printf("2.Search customer by serial no\n");
+    printf("3. Search customer by name\n");
+    printf("4.Update customer\n");
+    printf("5.Delete customer\n");
+    printf("6.Show customers\n");
+    printf("7. Show report\n");
+    printf("8. Exit\n");
+
 }
 
 void read_customer(int i)
 {printf("Customer number: ");
+printf("Customer name: ");
+scanf(" %49[^\n]", customer_name[i]);
 
     while (scanf("%d",&customer_no[i]) != 1 || customer_no[i]< 1)
 { clear_input_line();
@@ -85,6 +94,7 @@ total[i] =charge[i] + extra_fee[i];
 
 void print_customer(int i)
 {printf("\nCustomer number: %d\n", customer_no[i]);
+printf("Customer name:%s\n",customer_name[i]);
 printf("Pages: %d\n",pages[i]);
 printf("Copies: %d\n",copies[i]);
 printf("Duplex: %d\n",duplex[i]);
@@ -106,6 +116,21 @@ void search_id(int key,int *pos,int *found)
     { *pos = i;
      *found = 1;
     return;}}
+}
+void search_name(void)
+{ char key[50];
+  int i,found = 0;
+
+printf("Enter customer name: ");
+scanf("%49[^\n]",key);
+
+    for (i =0;i < n;i++)
+    { if (strstr(customer_name[i], key) != NULL)
+    { print_customer(i);
+      found = 1; }
+    }
+    if (found == 0)
+    {printf("Customer not found.\n");}
 }
 
 void add_customer(void)
@@ -136,7 +161,8 @@ void update_customer(void)
  search_id(key,&pos,&found);
 
 if (found)
- {printf("Enter new information:\n");
+ {printf("New customer name: ");
+    scanf(" %49[^\n]", customer_name[pos]);
     printf("Pages: ");
     scanf("%d", &pages[pos]);
 
@@ -151,6 +177,33 @@ if (found)
 
     calculate_total(pos);
     printf("Customer updated successfully.\n");}
+    else
+    {printf("Customer not found.\n");}
+}
+void delete_customer(void)
+{int key,pos,found,i;
+
+    printf("Enter customer number to delete: ");
+    scanf("%d",&key);
+
+    search_id(key, &pos, &found);
+
+    if (found)
+    {for (i = pos;i < n - 1;i++)
+    {customer_no[i] =customer_no[i + 1];
+    strcpy(customer_name[i],customer_name[i + 1]);
+    pages[i] =pages[i + 1];
+    copies[i] =copies[i + 1];
+        duplex[i] =duplex[i + 1];
+    urgent[i] =urgent[i + 1];
+    sheets[i] =sheets[i + 1];
+    charge[i] =charge[i + 1];
+     extra_fee[i] =extra_fee[i + 1];
+    total[i] =total[i + 1];
+        }
+    n--;
+    printf("Customer deleted successfully.\n");
+    }
     else
     {printf("Customer not found.\n");}
 }
@@ -221,7 +274,7 @@ banner();
 
 printf("Loaded %d customer records.\n",n);
 
-while (choice != 6) {
+while (choice != 8) {
 show_menu();
 
 printf("Enter choice: ");
@@ -233,8 +286,7 @@ if (scanf("%d", &choice) != 1){
  switch (choice) {
     case 1: add_customer();
         break;
-
- case 2:
+     case 2:
      printf("Enter customer number: ");
     scanf("%d",&key);
 
@@ -245,17 +297,20 @@ if (scanf("%d", &choice) != 1){
     else
   {printf("Customer not found.\n"); }
    break;
+     case 3: search_name();
+    break;
+    case 4: update_customer();
+    break;
+    case 5:delete_customer();
+        break;
 
-    case 3: update_customer();
+    case 6: list_customers();
     break;
 
-    case 4: list_customers();
+    case 7: report();
     break;
 
-    case 5: report();
-    break;
-
-    case 6: save_to_file();
+    case 8: save_to_file();
     printf("Goodbye.\n");
     break;
 
