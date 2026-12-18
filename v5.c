@@ -48,12 +48,12 @@ void show_menu(void)
 
 void read_customer(int i)
 {printf("Customer number: ");
-printf("Customer name: ");
-scanf(" %49[^\n]", customer_name[i]);
 
-    while (scanf("%d",&customer_no[i]) != 1 || customer_no[i]< 1)
-{ clear_input_line();
-   printf("Invalid input.Customer number: "); }
+    while (scanf("%d", &customer_no[i]) != 1 || customer_no[i] < 1)
+    {clear_input_line();
+    printf("Invalid input. Customer number: ");}
+     printf("Customer name: ");
+    scanf(" %49[^\n]",customer_name[i]);
 
 printf("Pages: ");
 
@@ -122,12 +122,12 @@ void search_name(void)
   int i,found = 0;
 
 printf("Enter customer name: ");
-scanf("%49[^\n]",key);
+scanf(" %49[^\n]",key);
 
     for (i =0;i < n;i++)
     { if (strstr(customer_name[i], key) != NULL)
     { print_customer(i);
-      found = 1; }
+      found =1; }
     }
     if (found == 0)
     {printf("Customer not found.\n");}
@@ -237,16 +237,17 @@ void save_to_file(void)
 {FILE *fp;
 int i;
 
-fp = fopen("customers.txt", "w");
-if (fp == NULL)
+fp = fopen("customers.txt","w");
+
+ if (fp == NULL)
 {printf("Cannot open file.\n");
- return; }
+return;}
 
- for (i = 0; i < n; i++)
-{fprintf(fp, "%d %d %d %d %d\n",customer_no[i],pages[i],copies[i],duplex[i], urgent[i]);}
-
-fclose(fp);
-printf("Data saved successfully.\n");
+ for (i = 0;i < n; i++)
+    {fprintf(fp,"%d|%s|%d|%d|%d|%d\n",customer_no[i],customer_name[i],pages[i],copies[i],duplex[i],urgent[i]);
+    }
+  fclose(fp);
+    printf("Data saved successfully.\n");
 }
 
 void load_from_file(void)
@@ -258,9 +259,9 @@ n = 0;
 if (fp == NULL)
 {return;}
 
- while (n < SIZE && fscanf(fp, "%d %d %d %d %d",&customer_no[n],&pages[n],&copies[n],&duplex[n],&urgent[n]) == 5)
+ while (n < SIZE && fscanf(fp, "%d|%49[^|]|%d|%d|%d|%d\n",&customer_no[n],customer_name[n],&pages[n],&copies[n],&duplex[n],&urgent[n]) == 6)
     {calculate_total(n);
-    n++;}
+     n++;}
 fclose(fp);
 }
 
